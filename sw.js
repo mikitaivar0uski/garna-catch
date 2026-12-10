@@ -2,19 +2,17 @@
    Page: network first with a 3 s limit, then the saved copy (new versions arrive on the next open).
    Music, icons: saved copy first. Fonts from Google: saved on install, so the first offline start has them.
    deploy.py stamps the version below with a hash of the files. */
-const V = 'garna-catch-f4de73aa39';
-const MEDIA = 'garna-catch-media-v1';
+const V = 'garna-catch-587ea00c3d';
+const MEDIA = 'garna-catch-media-v2';
 const FONTS = 'garna-catch-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Press+Start+2P&display=swap';
-const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
-const MUSIC = './music/level1.mp3';
+const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
+/* the music (770 KB) is not fetched here: the page downloads it anyway and puts it into MEDIA itself */
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(V);
     await Promise.allSettled(CORE.map(u => c.add(new Request(u, {cache: 'no-cache'}))));
-    const m = await caches.open(MEDIA);
-    if (!(await m.match(MUSIC))) await m.add(MUSIC).catch(() => {});
     await saveFonts();
     await self.skipWaiting();
   })());
