@@ -919,7 +919,7 @@ function boot(data){
  best=Math.max(+a.best||0,+b.best||0);muted=!!(b.muted??a.muted);musicOn=(b.musicOn??a.musicOn)!==false;
  syncButtons();measureMark();requestAnimationFrame(frame);
  if(TOUCH){const f=document.querySelector('.foot');if(f){const ios=IOS,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  f.textContent=ios&&!app&&window.self===window.top?'Play from your Home Screen: Share, then Add to Home Screen.':'Music: Juhani Junkala, Level 1 from 5 Chiptunes (Action), CC0.'}}
+  f.textContent=ios&&!app&&window.self===window.top?'Install: Share › View More › Add to Home Screen':'Music: Juhani Junkala, Level 1 from 5 Chiptunes (Action), CC0.'}}
  const fonts=Promise.race([document.fonts?document.fonts.load('16px "Press Start 2P"','CATCH $0'):Promise.resolve(),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
  Promise.all([loadImg(KAR_SRC),fonts,loadImg(ART_SRC)]).then(([img,f,art])=>{
   try{if(img)HERO=buildHero(img)}catch(e){console.error(e);HERO=null}
@@ -959,7 +959,7 @@ window.__G={
   return c.toDataURL('image/png')},
  tune:o=>{Object.assign(G,o);buildGeo();return JSON.stringify(HP)}
 };
-/* QA overlay: ?qa=1 or 5 quick taps on the title. Output is muted while it is on (levels are measured before the volume). */
+/* QA overlay: ?qa=1, a 1.2 s press on the title, or 5 taps on it within 4 s. Output is muted while it is on (levels are measured before the volume). */
 (()=>{let box=null,taps=[];
  const rms=a=>{const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);let q=0;for(const v of d)q+=v*v;return Math.sqrt(q/d.length)};
  function qaOn(){if(box)return;box=document.createElement('div');box.id='qa';
@@ -978,7 +978,8 @@ window.__G={
   }catch(e){box.textContent='qa error '+e}},250)}
  if(/[?&]qa=1/.test(location.search))qaOn();
  const h=document.querySelector('.top h1');
- if(h)h.addEventListener('pointerdown',()=>{const t=performance.now();taps=taps.filter(x=>t-x<2000);taps.push(t);if(taps.length>=5)qaOn()});
+ let lp=null;
+ if(h){h.addEventListener('pointerdown',()=>{const t=performance.now();taps=taps.filter(x=>t-x<4000);taps.push(t);if(taps.length>=5)qaOn();clearTimeout(lp);lp=setTimeout(qaOn,1200)});for(const ev of['pointerup','pointercancel','pointerleave'])h.addEventListener(ev,()=>clearTimeout(lp))}
 })();
 }
 </script>
