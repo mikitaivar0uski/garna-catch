@@ -2,7 +2,7 @@
    Page: network first with a 3 s limit, then the saved copy (new versions arrive on the next open).
    Music, icons: saved copy first. Fonts from Google: saved on install, so the first offline start has them.
    deploy.py stamps the version below with a hash of the files. */
-const V = 'garna-catch-587ea00c3d';
+const V = 'garna-catch-ef158ab2a1';
 const MEDIA = 'garna-catch-media-v2';
 const FONTS = 'garna-catch-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Press+Start+2P&display=swap';
