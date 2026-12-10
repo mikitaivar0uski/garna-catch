@@ -59,7 +59,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);overflow-x:c
 @media (max-height:460px){.foot{display:none}.app{gap:6px;padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.k{transition:none}}
 .rot{display:none;grid-area:rot;margin:0;font:12px/1.3 var(--ui);color:var(--mute);text-align:center}
-@media (orientation:portrait) and (max-width:600px){
+@media (orientation:portrait) and (max-width:1100px){
  .app{justify-content:flex-start;gap:8px;padding-left:0;padding-right:0}
  .top{padding:0 12px}
  .tg{gap:6px}.ic{width:36px;height:36px}
@@ -73,6 +73,23 @@ body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);overflow-x:c
  .foot{font-size:11px;line-height:1.3;padding:0 12px}
 }
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){.rot{display:block}}
+@media (orientation:portrait) and (min-width:601px) and (max-width:1100px){
+ .app{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:12px}
+ .top{padding:0}
+ .screen{border-radius:12px}
+ .stage{gap:18px;grid-template-rows:auto auto auto;align-content:end}
+ .padl,.padr{padding:0 0 6px}
+ .pad{gap:16px}
+ .k{height:clamp(110px,16dvh,200px);border-radius:34px}
+ .k svg{width:46px;height:46px}
+ .foot{font-size:12px}
+}
+@media (orientation:landscape) and (min-height:501px) and (pointer:coarse){
+ .stage{gap:22px}
+ .pad{gap:20px}
+ .k{width:clamp(84px,8.6vw,124px);height:clamp(84px,8.6vw,124px)}
+ .k svg{width:38px;height:38px}
+}
 @media (orientation:landscape) and (max-height:500px){
  .app{position:relative;justify-content:center}
  .top{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:auto;z-index:2}
@@ -145,7 +162,7 @@ const VAL={coin:10,bill:50,bar:200,pay:100,haz:0};
 const RAD={coin:4.5,bill:4,bar:3.5,pay:4.5,haz:5.5};
 const RANKS=[[0,'ИНФЛЯЦИЯ СЫТА'],[1500,'СТАЖЕР PAYROLL'],[3000,'БУХГАЛТЕР ГОДА'],[5000,'ФИНДИРЕКТОР'],[8000,'ГРОЗА ИНФЛЯЦИИ']];
 const G={topDX:6,botBag:58,bagHang:2,bowTh:.95,hipF:.47,hipDX:3,headK:.15};
-const TOUCH=matchMedia('(pointer: coarse)').matches;
+const TOUCH=matchMedia('(pointer: coarse)').matches,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const DEBUG=location.hash==='#debug';
 const cv=document.getElementById('cv');
 const l=cv.getContext('2d',{willReadFrequently:true});
@@ -245,7 +262,7 @@ function ac(res=true){
 let silentEl=null;
 function silentWav(){const n=2205,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<4;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint32(28,44100,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlockAudio(){const a=ac();if(!a)return;
- if(!navigator.audioSession&&!silentEl&&/iP(hone|ad|od)/.test(navigator.userAgent)){try{silentEl=new Audio(silentWav());silentEl.loop=true;silentEl.setAttribute('playsinline','');const p=silentEl.play();if(p&&p.catch)p.catch(()=>{silentEl=null})}catch(e){silentEl=null}}
+ if(!navigator.audioSession&&!silentEl&&IOS){try{silentEl=new Audio(silentWav());silentEl.loop=true;silentEl.setAttribute('playsinline','');const p=silentEl.play();if(p&&p.catch)p.catch(()=>{silentEl=null})}catch(e){silentEl=null}}
  if(unlocked)return;try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);unlocked=true}catch(e){}}
 for(const ev of['touchend','click','pointerup','keydown'])addEventListener(ev,unlockAudio,{capture:true,passive:true});
 function decodeMusic(){if(!AC||!MRAW||MBUF)return;const b=MRAW;MRAW=null;try{const p=AC.decodeAudioData(b,d=>{MBUF=d;if(wantMusic)startMusic()},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -741,7 +758,7 @@ cv.addEventListener('pointerdown',e=>{
  e.preventDefault();ac();
  if(state==='title'||state==='result'){primary();return}
  if(state==='pause'){togglePause();return}
- if(state==='play'||state==='count'){const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;setPos((fx<.5?0:2)+(fy<.62?0:1))}
+ if(state==='play'||state==='count'){const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;const x=fx*W,y=fy*H,xm=Math.min(x,W-x),split=xm>=120?120:75+Math.max(0,xm-17)*.437;setPos((fx<.5?0:2)+(y<split?0:1))}
 });
 for(const b of document.querySelectorAll('.k')){
  const p=+b.dataset.p;
@@ -781,7 +798,7 @@ function boot(data){
  const a=load(),b=(data&&typeof data==='object')?data:{};
  best=Math.max(+a.best||0,+b.best||0);muted=!!(b.muted??a.muted);musicOn=(b.musicOn??a.musicOn)!==false;
  syncButtons();measureMark();requestAnimationFrame(frame);
- if(TOUCH){const f=document.querySelector('.foot');if(f){const ios=/iP(hone|ad|od)/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(TOUCH){const f=document.querySelector('.foot');if(f){const ios=IOS,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   f.textContent=ios&&!app&&window.self===window.top?'Играть значком с экрана Домой: Share, затем Add to Home Screen.':'Музыка: Juhani Junkala, Level 1 из набора 5 Chiptunes (Action), CC0.'}}
  const fonts=Promise.race([document.fonts?document.fonts.load('16px "Press Start 2P"','ЛОВИ $0'):Promise.resolve(),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
  Promise.all([loadImg(KAR_SRC),fonts]).then(([img])=>{
@@ -820,6 +837,27 @@ window.__G={
   return c.toDataURL('image/png')},
  tune:o=>{Object.assign(G,o);if(HERO)HERO.bow=[makeBow(HERO.aim[0],G.bowTh)];buildGeo();return JSON.stringify(HP)}
 };
+/* QA overlay: ?qa=1 or 5 quick taps on the title. Output is muted while it is on (levels are measured before the volume). */
+(()=>{let box=null,taps=[];
+ const rms=a=>{const d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);let q=0;for(const v of d)q+=v*v;return Math.sqrt(q/d.length)};
+ function qaOn(){if(box)return;box=document.createElement('div');box.id='qa';
+  box.style.cssText='position:fixed;left:6px;right:6px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:99;font:11px/1.35 ui-monospace,Menlo,monospace;color:#d6ff7a;background:rgba(0,0,0,.82);padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre-wrap';
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.append(box,pr);
+  setInterval(()=>{try{
+   if(AC&&!QAM)__G.meter();
+   const cs=getComputedStyle(pr),sa=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),f=v=>v.toFixed(3);
+   const now=QAM?[rms(QAM.m),rms(QAM.s)]:[0,0],pk=QAM?QAM.pk:{music:0,sfx:0};
+   box.textContent='audio '+(AC?AC.state:'none')+' | session '+(navigator.audioSession?navigator.audioSession.type:'no API')+' | music '+(MBUF?'decoded':'not decoded')+(MSRC?', playing':'')
+    +'\nlevel now music '+f(now[0])+' sfx '+f(now[1])+' | peak music '+f(pk.music)+' sfx '+f(pk.sfx)
+    +'\ngame '+state+' T '+T.toFixed(1)+' pos '+hero.pos+' | caught '+caughtN+' missed '+missN+' | best '+best
+    +'\nhome-screen app '+(sa?'yes':'no')+' | SW '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'on':'off')+' | online '+navigator.onLine+' | pixel font '+(fontOK?'ok':'no')
+    +'\nviewport '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio+' | safe '+[cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft].map(v=>parseInt(v)||0).join(' ')+' | touch '+TOUCH+' ios '+IOS;
+  }catch(e){box.textContent='qa error '+e}},250)}
+ if(/[?&]qa=1/.test(location.search))qaOn();
+ const h=document.querySelector('.top h1');
+ if(h)h.addEventListener('pointerdown',()=>{const t=performance.now();taps=taps.filter(x=>t-x<2000);taps.push(t);if(taps.length>=5)qaOn()});
+})();
 }
 </script>
 </body>
