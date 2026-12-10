@@ -1,12 +1,14 @@
-# Garna ловит деньги
+# Garna Catch
 
-Мини-игра на одну минуту: лови деньги, пока их не съела инфляция.
+A one-minute mini-game: catch the cash before inflation eats it. At the end your catch goes out as one invoice for a team of contractors.
 
-Играть: https://mikitaivar0uski.github.io/garna-catch/
+Play: https://mikitaivar0uski.github.io/garna-catch/
 
-На iPhone: открыть ссылку в Safari, Share, Add to Home Screen. Дальше игра открывается значком, на весь экран и без интернета.
+On iPhone: open the link in Safari, tap Share, then Add to Home Screen. The game then opens from its icon, full screen and offline.
 
-Управление: Q, Z, E, C, WASD или стрелки; на телефоне четыре кнопки или тап в четверть экрана. Пауза: P.
+Controls: Q, Z, E, C, WASD or arrow keys; on a phone, four buttons or a tap on a quarter of the screen. Pause: P.
 
-Музыка: Juhani Junkala, Level 1 из набора 5 Chiptunes (Action), CC0.
-Тело героя: спрайты Karate (CC0). Шрифты: Press Start 2P и Manrope (SIL Open Font License), Google Fonts.
+Music: Juhani Junkala, Level 1 from 5 Chiptunes (Action), CC0.
+Hero body: Karate sprites (CC0). Fonts: Press Start 2P and Manrope (SIL Open Font License), Google Fonts.
+
+Garna is not a bank. Payment services are provided by licensed partners.

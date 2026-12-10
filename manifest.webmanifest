@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Garna ловит деньги",
+  "name": "Garna Catch",
   "short_name": "Garna",
-  "description": "Мини-игра на одну минуту: лови деньги, пока их не съела инфляция.",
-  "lang": "ru",
+  "description": "A one-minute mini-game: catch the cash before inflation eats it.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
