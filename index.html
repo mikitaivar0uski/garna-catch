@@ -32,7 +32,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);overflow-x:c
 .app{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bg)}
 .top{width:min(100%,1500px);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top h1{margin:0;font:400 clamp(9px,2.6vw,12px)/1.4 var(--px);color:var(--lime)}
-.tg{display:flex;gap:6px;flex:none}
+.tg{display:none}
 .ic{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--edge);background:var(--house);color:var(--ink);cursor:pointer;padding:0}
 .ic svg{width:20px;height:20px}
 .ic.off{opacity:.38}
@@ -129,7 +129,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);overflow-x:c
    <button class="k" data-p="3" type="button" aria-label="Bottom right chute"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><i>C</i></button>
   </div>
  </main>
- <p class="foot">Pause: P. Music: Juhani Junkala, Boss Fight from Chiptune Adventures, CC0.</p>
+ <p class="foot">P: pause. M: music on or off. Music: Juhani Junkala, Boss Fight from Chiptune Adventures, CC0.</p>
 </div>
 <script>
 {
@@ -941,7 +941,7 @@ let booted=false;
 function boot(data){
  if(booted)return;booted=true;
  const a=load(),b=(data&&typeof data==='object')?data:{};
- best=Math.max(+a.best||0,+b.best||0);muted=!!(b.muted??a.muted);musicOn=(b.musicOn??a.musicOn)!==false;
+ best=Math.max(+a.best||0,+b.best||0);muted=false;musicOn=true;
  syncButtons();measureMark();requestAnimationFrame(frame);
  if(TOUCH){const f=document.querySelector('.foot');if(f){const ios=IOS,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   f.textContent=ios&&!app&&window.self===window.top?'Install: Share › View More › Add to Home Screen':'Music: Juhani Junkala, Boss Fight from Chiptune Adventures, CC0.'}}
