@@ -8,7 +8,7 @@ On iPhone: open the link in Safari, tap Share, then Add to Home Screen (on iOS 2
 
 Controls: Q, Z, E, C, WASD or arrow keys; on a phone, four buttons or a tap on a quarter of the screen. Pause: P.
 
-Music: Juhani Junkala, Level 1 from 5 Chiptunes (Action), CC0.
+Music: Juhani Junkala, Boss Fight from Chiptune Adventures, CC0.
 Hero body: Karate sprites (CC0). Coin, bomb and slime sprites: truezipp, victordelima, stealthix (CC0, OpenGameArt).
 Fonts: Press Start 2P and Manrope (SIL Open Font License), Google Fonts.
 

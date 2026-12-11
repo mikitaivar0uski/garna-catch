@@ -129,7 +129,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);overflow-x:c
    <button class="k" data-p="3" type="button" aria-label="Bottom right chute"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><i>C</i></button>
   </div>
  </main>
- <p class="foot">Pause: P. Music: Juhani Junkala, Level 1 from 5 Chiptunes (Action), CC0.</p>
+ <p class="foot">Pause: P. Music: Juhani Junkala, Boss Fight from Chiptune Adventures, CC0.</p>
 </div>
 <script>
 {
@@ -163,7 +163,7 @@ const KAR_SRC="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgoAAABzCAYAAAD5cyp
 const W=320,H=180,FLOOR=158,ROUND=60,LIP=.04,EARLY=4.5,FALLG=11,PAYDAY_DUR=7,COUNT=1.8;
 const VAL={coin:10,bill:50,bar:200,pay:100,haz:0};
 const RAD={coin:4.5,bill:4,bar:3.5,pay:4.5,haz:5.5};
-const RANKS=[[0,'INFLATION FED'],[1500,'PAYROLL INTERN'],[3000,'TOP ACCOUNTANT'],[5000,'CFO'],[8000,'PAYROLL LEGEND']];
+const RANKS=[[0,'INFLATION FED'],[3000,'PAYROLL INTERN'],[6000,'TOP ACCOUNTANT'],[10000,'CFO'],[15000,'PAYROLL LEGEND']];
 const G={topDX:6,botBag:58,bagHang:2};
 const TOUCH=matchMedia('(pointer: coarse)').matches,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const DEBUG=location.hash==='#debug';
@@ -246,8 +246,8 @@ try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigato
 let AC=null,MASTER=null,SFXB=null,MUSV=null,MUSF=null,MFADE=null,MBUF=null,MRAW=null,MSRC=null,NOISE=null,wantMusic=false,unlocked=false;
 let muted=false,musicOn=true,QAM=null;
 const MUSIC_VOL=.34;
-const MUSIC_URL='music/level1-64s.mp3';
-fetch(MUSIC_URL).then(r=>{if(!r.ok)throw new Error('music '+r.status);try{if(window.caches&&window.isSecureContext){const cp=r.clone();caches.open('garna-catch-media-v2').then(c=>c.put(MUSIC_URL,cp)).catch(()=>{})}}catch(e){}return r.arrayBuffer()}).then(b=>{MRAW=b;decodeMusic()}).catch(()=>{});
+const MUSIC_URL='music/bossfight-64s.mp3';
+fetch(MUSIC_URL).then(r=>{if(!r.ok)throw new Error('music '+r.status);try{if(window.caches&&window.isSecureContext){const cp=r.clone();caches.open('garna-catch-media-v3').then(c=>c.put(MUSIC_URL,cp)).catch(()=>{})}}catch(e){}return r.arrayBuffer()}).then(b=>{MRAW=b;decodeMusic()}).catch(()=>{});
 function ac(res=true){
  if(!AC){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -299,6 +299,7 @@ const SND={
  result(t){tone(t,{f:NT(12),dur:.3,vol:.04});tone(t+.12,{f:NT(19),dur:.4,vol:.03})},
  type(t){noise(t,{f:4200,q:2,dur:.03,vol:.025});tone(t,{type:'square',f:1900,dur:.012,vol:.008})},
  total(t){tone(t,{type:'triangle',f:NT(7),dur:.12,vol:.05});tone(t+.07,{type:'triangle',f:NT(12),dur:.18,vol:.05})},
+ phase(t){[0,4,7,12].forEach((d,i)=>tone(t+i*.05,{type:'triangle',f:NT(d+7),dur:.13,vol:.055}));noise(t,{f:2500,f1:7000,q:.7,dur:.3,vol:.018})},
  stamp(t){tone(t,{type:'triangle',f:160,f1:60,dur:.2,vol:.16});noise(t,{ft:'lowpass',f:1400,f1:300,dur:.16,vol:.09})}
 };
 function sfx(n,k){if(!AC||muted||state==='title'||state==='pause')return;try{SND[n](AC.currentTime,k)}catch(e){}}
@@ -314,8 +315,19 @@ const hero={pos:0,x:154,jaw:0,hurtT:0,squash:0};
 const atm=[0,1,2,3].map(()=>({k:0,f:0}));
 const MON=[-1,1].map(side=>({side,home:side<0?30:290,x:side<0?30:290,st:'idle',q:[],tgt:null,size:1,eaten:0,from:0,to:0,ht:0,hd:1,hk:0,et:0,dir:-side}));
 
-function rollDur(t){let r=2.45-1.05*clamp(t/ROUND);if(t>50)r*=.94;return r}
-function spawnGap(t){let g=1.08-.5*clamp(t/ROUND);if(t>50)g*=.9;return g}
+/* the round is six 10-second phases, each with its own rule; gap and roll multiply the base pace */
+const PHASES=[
+ {t:0, name:'OPENING BALANCE',sub:'',col:'#a5ea16',gap:1,roll:1,haz:0,bar:0,bill:.22,pat:'one'},
+ {t:10,name:'PAYROLL WAVE',sub:'MONEY COMES IN PAIRS',col:'#d6ff7a',gap:1.3,roll:.96,haz:.05,bar:.06,bill:.42,pat:'pair'},
+ {t:20,name:'INFLATION SPIKE',sub:'FASTER. WATCH THE BOMBS',col:'#ff5a1f',gap:.82,roll:.76,haz:.2,bar:.08,bill:.34,pat:'one'},
+ {t:30,name:'GOLD RUSH',sub:'GOLD BARS EVERYWHERE',col:'#ffd030',gap:.84,roll:.94,haz:.05,bar:.42,bill:.24,pat:'one',bright:true},
+ {t:40,name:'FX STORM',sub:'LEFT, RIGHT, LEFT, RIGHT',col:'#9db8ff',gap:.72,roll:.88,haz:.1,bar:.08,bill:.5,pat:'alt'},
+ {t:50,name:'FINAL RUSH',sub:'EVERYTHING ×2',col:'#ff5a1f',gap:.74,roll:.88,haz:.12,bar:.14,bill:.34,pat:'mix',bright:true,mult:2}
+];
+function phaseOf(t){let i=0;for(let k=1;k<PHASES.length;k++)if(t>=PHASES[k].t)i=k;return i}
+let phaseI=0,phaseBan=null;
+function rollDur(t){let r=2.45-1.05*clamp(t/ROUND);if(t>50)r*=.94;return r*PHASES[phaseOf(t)].roll}
+function spawnGap(t){let g=1.08-.5*clamp(t/ROUND);if(t>50)g*=.9;return g*PHASES[phaseOf(t)].gap}
 function diffGap(t){return .72-.22*clamp(t/ROUND)}
 function rankOf(v){let r=RANKS[0][1];for(const[min,name]of RANKS)if(v>=min)r=name;return r}
 
@@ -323,21 +335,25 @@ function resetRound(){
  items=[];parts=[];pops=[];ban=null;
  balance=0;streak=0;bestStreak=0;caughtN=0;missN=0;eatenV=0;hazHit=0;spawnedMoney=0;
  paydayT=0;shakeT=0;flashT=0;nextSpawn=0;cand=null;lastCh=-1;sameRun=0;lastKind='';sinceHaz=9;burst=null;T=0;kindN={};
- paySched=[rand(11,18)];if(Math.random()<.8)paySched.push(rand(28,36));if(Math.random()<.5)paySched.push(rand(44,51));
- burstSched=[rand(19,26),rand(37,45)];
+ paySched=[rand(12,17),rand(31,35)];if(Math.random()<.5)paySched.push(rand(51,54));
+ burstSched=[rand(30.5,32.5),rand(35.5,38)];phaseI=0;phaseBan=null;
  for(const m of MON){m.x=m.home;m.st='idle';m.q=[];m.tgt=null;m.size=1;m.eaten=0;m.dir=-m.side}
  hero.jaw=0;hero.hurtT=0;hero.squash=0;
  musicBright(false);
 }
 
 /* ================= spawning: every arrival leaves time to switch chutes ================= */
-function pickCh(){let ch=(Math.random()*4)|0;if(sameRun>=2&&ch===lastCh)ch=(ch+1+((Math.random()*3)|0))%4;return ch}
+function pickCh(){
+ if(!demo&&PHASES[phaseOf(T)].pat==='alt'&&lastCh>=0)return(lastCh<2?2:0)+((Math.random()*2)|0);
+ let ch=(Math.random()*4)|0;if(sameRun>=2&&ch===lastCh)ch=(ch+1+((Math.random()*3)|0))%4;return ch
+}
 function pickKind(tt){
- if(tt>8&&lastKind!=='haz'&&sinceHaz>=3&&Math.random()<.11)return'haz';
+ const P=PHASES[phaseOf(tt)];
+ if(lastKind!=='haz'&&sinceHaz>=(P.haz>.15?2:3)&&Math.random()<P.haz)return'haz';
  const r=Math.random();
  if(demo&&r<.03)return'pay';
- if(tt>6&&r<.1)return'bar';
- if(r<.38)return'bill';
+ if(r<P.bar)return'bar';
+ if(r<P.bar+P.bill)return'bill';
  return'coin';
 }
 function fits(ch,kind,arr,tt){
@@ -365,6 +381,12 @@ function spawnTick(){
  if(!demo&&arr>ROUND-.12){nextSpawn=1e9;cand=null;burst=null;return}
  if(!fits(cand.ch,cand.kind,arr,tt))return;
  spawn(cand);
+ const P=PHASES[phaseOf(tt)];
+ if(!demo&&!burst&&cand.kind!=='pay'&&(P.pat==='pair'&&Math.random()<.75||P.pat==='mix'&&Math.random()<.3)){
+  const gap=Math.max(.5,diffGap(tt))+rand(0,.12),ch2=(cand.ch+1+((Math.random()*3)|0))%4,k2=pickKind(tt);
+  const c2={kind:k2==='pay'?'coin':k2,ch:ch2,dur:cand.dur+gap};
+  if(T+c2.dur<ROUND-.12&&fits(c2.ch,c2.kind,T+c2.dur,tt))spawn(c2);
+ }
  nextSpawn=T+(burst&&burst.left>0?.32:spawnGap(tt)*rand(.85,1.15));
  cand=null;
 }
@@ -417,7 +439,7 @@ function missIt(it){it.miss=false;missN++;if(streak>=5)pop('STREAK LOST',it.x,it
 function catchIt(it){
  it.st='caught';it.miss=false;it.ct=0;it.x0=it.x;it.y0=it.y;
  caughtN++;streak++;if(streak>bestStreak)bestStreak=streak;
- const v=VAL[it.kind]*multOf(streak)*(paydayT>0?2:1);
+ const v=VAL[it.kind]*multOf(streak)*(paydayT>0?2:1)*(state==='play'?(PHASES[phaseI].mult||1):1);
  balance+=v;
  if(it.kind==='pay'){paydayT=PAYDAY_DUR;banner('PAYDAY ×2!','#a5ea16');sfx('pay');musicBright(true)}
  else sfx(it.kind,streak);
@@ -529,6 +551,7 @@ function update(dt){
  for(const p of parts){p.life-=dt;p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.life>0);
  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<p.dur);
  if(ban){ban.t+=dt;if(ban.t>ban.dur)ban=null}
+ if(phaseBan){phaseBan.t+=dt;if(phaseBan.t>1.9)phaseBan=null}
  for(const a of atm){a.k=Math.max(0,a.k-dt);a.f=Math.max(0,a.f-dt)}
  shakeT=Math.max(0,shakeT-dt);flashT=Math.max(0,flashT-dt);
  if(state==='title'){T+=dt;paydayT=Math.max(0,paydayT-dt);botStep(dt);spawnTick();updItems(dt);for(const m of MON)updMon(m,dt);updHero(dt);return}
@@ -544,8 +567,8 @@ function update(dt){
  }
  if(state==='play'){
   const pT=T;T=Math.min(ROUND,T+dt);
-  if(paydayT>0){paydayT=Math.max(0,paydayT-dt);if(paydayT===0)musicBright(false)}
-  if(pT<50&&T>=50){banner('FINAL RUSH!','#ff5a1f');sfx('rush')}
+  if(paydayT>0){paydayT=Math.max(0,paydayT-dt);if(paydayT===0)musicBright(!!PHASES[phaseI].bright)}
+  {const ni=phaseOf(T);if(ni!==phaseI){phaseI=ni;phaseBan={i:ni,t:0};sfx('phase');shakeT=Math.max(shakeT,.14);musicBright(paydayT>0||!!PHASES[ni].bright)}}
   for(let s=55;s<60;s++)if(pT<s&&T>=s)sfx('tick');
   botStep(dt);spawnTick();updItems(dt);for(const m of MON)updMon(m,dt);updHero(dt);
   if(T>=ROUND)endRound();
@@ -601,7 +624,7 @@ function outlineLayer(){
 
 /* ================= drawing: scene ================= */
 function drawBG(){
- const pd=paydayT>0&&state!=='title',rush=state==='play'&&T>50,bl=Math.floor(clock*5)%2;
+ const live=state==='play',pd=(paydayT>0||live&&phaseI===3)&&state!=='title',rush=live&&(phaseI===2||phaseI===5),fx=live&&phaseI===4,bl=Math.floor(clock*5)%2;
  rect(0,0,W,FLOOR,'#12150d');
  for(let x=20;x<W;x+=40){rect(x,0,1,114,'#0a0c06');rect(x+1,0,1,114,'#171c10')}
  rect(0,114,W,1,'#20290f');rect(0,115,W,1,'#0a0c06');for(let x=10;x<W;x+=20)rect(x,116,1,FLOOR-116,'#0a0c06');
@@ -612,7 +635,7 @@ function drawBG(){
  for(let i=0;i<12;i++){const a=i*Math.PI/6;rect(vx+Math.cos(a)*43-1,vy+Math.sin(a)*43-1,2,2,bolt)}
  if(state!=='title')drawMarkPx(160,27,.055,'#1c2114');
  /* alarm lamps: red in the final rush, gold on payday */
- for(const x of[92,228]){const on=(rush||pd)&&bl,c=rush?'#ff3924':'#ffd030';rect(x-3,36,7,4,'#0a0c06');rect(x-2,37,5,2,on?c:'#26301a');if(on){rect(x-1,40,3,1,rush?'#8f2236':'#c49a10');rect(x-4,37,1,2,rush?'#8f2236':'#c49a10');rect(x+4,37,1,2,rush?'#8f2236':'#c49a10')}}
+ for(const x of[92,228]){const on=(rush||pd||fx)&&bl,c=rush?'#ff3924':fx?'#3871ff':'#ffd030',g=rush?'#8f2236':fx?'#1f3c8c':'#c49a10';rect(x-3,36,7,4,'#0a0c06');rect(x-2,37,5,2,on?c:'#26301a');if(on){rect(x-1,40,3,1,g);rect(x-4,37,1,2,g);rect(x+4,37,1,2,g)}}
  /* floor */
  rect(0,FLOOR,W,H-FLOOR,'#1c2114');rect(0,FLOOR,W,1,'#6f9a14');rect(0,FLOOR+1,W,1,'#2c3d10');
  for(let r=0;r<2;r++){const y=FLOOR+2+r*10,o=r*16;for(let x=-o;x<W;x+=32){rect(x,y,1,10,'#14191e');rect(x+1,y,31,1,'#20290f')}}
@@ -776,8 +799,9 @@ function drawInvoice(){
 
 /* ================= drawing: HUD and screens ================= */
 function drawHUD(){
+ if(state==='play'||state==='count'||state==='pause'||state==='over')for(let i=0;i<PHASES.length;i++){const x=146+i*5,cur=i===phaseI&&state!=='count';rect(x,24,4,2,i<phaseI?'#6f9a14':cur?(Math.floor(clock*4)%2?PHASES[i].col:'#6f9a14'):'#26301a')}
  txt(fmt(balance),6,4,paydayT>0?'#ffd030':'#ffffff',16);
- const sLabel='STREAK '+streak,m=multOf(streak)*(paydayT>0?2:1);
+ const sLabel='STREAK '+streak,m=multOf(streak)*(paydayT>0?2:1)*(state==='play'?(PHASES[phaseI].mult||1):1);
  txt(sLabel,6,23,'#b8bfac');if(m>1)txt('×'+m,6+(sLabel.length+1)*8,23,'#ffd030');
  const left=Math.max(0,Math.ceil(ROUND-Math.max(0,T)-1e-6)),hot=state==='play'&&ROUND-T<=10;
  rect(141,2,38,20,'#0a0c06');l.strokeStyle=hot?'#ff5a1f':'#6f9a14';l.lineWidth=1;l.strokeRect(141.5,2.5,37,19);
@@ -841,7 +865,8 @@ function render(){
  if(paydayT>0&&state!=='title'&&Math.floor(clock*6)%2){l.strokeStyle='#ffd030';l.lineWidth=2;l.strokeRect(1,1,W-2,H-2)}
  if(state==='count'){const k=(stT%(COUNT/3))/(COUNT/3);dim(.35*(1-k))}
  if(state!=='title')drawHUD();
- if(ban&&state!=='title'){const k=ban.t/ban.dur;if(!(k>.8&&Math.floor(ban.t*20)%2))txt(ban.s,160,48+(k<.12?(1-k/.12)*8:0),ban.col,16,'center')}
+ if(phaseBan&&state==='play'){const P=PHASES[phaseBan.i],k=phaseBan.t/1.9,dy=k<.08?Math.round((1-k/.08)*10):0;if(!(k>.82&&Math.floor(phaseBan.t*16)%2)){txt(P.name,160,42+dy,P.col,16,'center');if(P.sub)txt(P.sub,160,61+dy,'#e8ffc4',8,'center')}}
+ if(ban&&state!=='title'){const k=ban.t/ban.dur,by=phaseBan&&state==='play'?80:48;if(!(k>.8&&Math.floor(ban.t*20)%2))txt(ban.s,160,by+(k<.12?(1-k/.12)*8:0),ban.col,16,'center')}
  if(state==='title')drawTitle();
  else if(state==='count')drawCount();
  else if(state==='over')bigTxt('TIME!',44,'#ffffff',2);
@@ -919,7 +944,7 @@ function boot(data){
  best=Math.max(+a.best||0,+b.best||0);muted=!!(b.muted??a.muted);musicOn=(b.musicOn??a.musicOn)!==false;
  syncButtons();measureMark();requestAnimationFrame(frame);
  if(TOUCH){const f=document.querySelector('.foot');if(f){const ios=IOS,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  f.textContent=ios&&!app&&window.self===window.top?'Install: Share › View More › Add to Home Screen':'Music: Juhani Junkala, Level 1 from 5 Chiptunes (Action), CC0.'}}
+  f.textContent=ios&&!app&&window.self===window.top?'Install: Share › View More › Add to Home Screen':'Music: Juhani Junkala, Boss Fight from Chiptune Adventures, CC0.'}}
  const fonts=Promise.race([document.fonts?document.fonts.load('16px "Press Start 2P"','CATCH $0'):Promise.resolve(),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
  Promise.all([loadImg(KAR_SRC),fonts,loadImg(ART_SRC)]).then(([img,f,art])=>{
   try{if(img)HERO=buildHero(img)}catch(e){console.error(e);HERO=null}
@@ -946,6 +971,7 @@ window.__G={
   QAM.iv=setInterval(()=>{QAM.pk.music=Math.max(QAM.pk.music,rms(QAM.m));QAM.pk.sfx=Math.max(QAM.pk.sfx,rms(QAM.s))},15)}
   MASTER.gain.value=0;return true},
  interrupt:()=>{if(AC)AC.suspend()},
+ phase:()=>({i:phaseI,name:PHASES[phaseI].name}),
  inv:()=>INV&&{n:INV.n,total:INV.total,sum:INV.rows.reduce((a,r)=>a+r.amt,0),cur:INV.cur,tEnd:+INV.tEnd.toFixed(2),rows:INV.rows.map(r=>r.name+' '+r.cc+' '+r.cur+' '+r.amt)},
  meterRead:()=>QAM?{music:+QAM.pk.music.toFixed(4),sfx:+QAM.pk.sfx.toFixed(4),t:+AC.currentTime.toFixed(2),state:AC.state,session:navigator.audioSession?navigator.audioSession.type:'no API'}:null,
  icon:(n,mask)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
